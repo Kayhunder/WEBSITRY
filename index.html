@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Pharmacist Says</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sage: #5C7A6B; --sage-light: #E8F0EB; --sage-dark: #2E4A3A;
+      --ink: #1A1A1A; --muted: #6B6B6B; --rule: rgba(0,0,0,0.1);
+      --surface: #FAFAF8; --white: #FFFFFF; --accent: #B87333;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--ink); min-height: 100vh; }
+
+    /* NAV */
+    nav { display:flex; align-items:center; justify-content:space-between; padding:18px 48px; border-bottom:0.5px solid var(--rule); background:var(--white); position:sticky; top:0; z-index:50; }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; cursor:pointer; color:var(--ink); text-decoration:none; }
+    .nav-logo span { color:var(--sage); }
+    .nav-links { display:flex; gap:32px; align-items:center; }
+    .nav-link { font-size:12px; color:var(--muted); cursor:pointer; letter-spacing:0.8px; text-transform:uppercase; padding:4px 0; border-bottom:1.5px solid transparent; transition:color 0.2s,border-color 0.2s; background:none; border-left:none; border-right:none; border-top:none; font-family:'DM Sans',sans-serif; }
+    .nav-link:hover, .nav-link.active { color:var(--ink); border-bottom-color:var(--sage); }
+
+    /* PAGES */
+    .page { display:none; } .page.active { display:block; }
+
+    /* HOME */
+    .hero { padding:72px 48px 56px; display:grid; grid-template-columns:1fr 400px; gap:72px; align-items:start; border-bottom:0.5px solid var(--rule); max-width:1200px; margin:0 auto; }
+    .hero-tag { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--sage); font-weight:500; margin-bottom:22px; }
+    .hero-title { font-family:'Playfair Display',serif; font-size:52px; line-height:1.1; font-weight:700; letter-spacing:-1.5px; margin-bottom:20px; }
+    .hero-byline { font-size:13px; color:var(--muted); margin-bottom:20px; }
+    .hero-excerpt { font-size:16px; line-height:1.8; color:#3A3A3A; margin-bottom:32px; }
+    .btn-read { display:inline-block; background:var(--sage); color:white; font-size:12px; letter-spacing:1.2px; text-transform:uppercase; padding:13px 26px; border-radius:2px; cursor:pointer; font-weight:500; border:none; font-family:'DM Sans',sans-serif; transition:background 0.2s; }
+    .btn-read:hover { background:var(--sage-dark); }
+    .hero-image-box { background:var(--sage-light); border-radius:4px; height:360px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; }
+    .hero-image-box i { font-size:56px; color:var(--sage); }
+    .hero-image-box span { font-size:11px; color:var(--sage); letter-spacing:1.5px; text-transform:uppercase; }
+    .section-wrap { max-width:1200px; margin:0 auto; padding:56px 48px; }
+    .section-label { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); font-weight:500; margin-bottom:28px; padding-bottom:14px; border-bottom:0.5px solid var(--rule); }
+    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:36px; }
+    .card { cursor:pointer; }
+    .card-img { background:var(--sage-light); border-radius:3px; height:150px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; transition:background 0.2s; }
+    .card:hover .card-img { background:#d4e6da; }
+    .card-img i { font-size:36px; color:var(--sage); }
+    .card-category { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--sage); margin-bottom:10px; font-weight:500; }
+    .card-title { font-family:'Playfair Display',serif; font-size:18px; line-height:1.4; font-weight:700; margin-bottom:10px; transition:color 0.2s; }
+    .card:hover .card-title { color:var(--sage-dark); }
+    .card-meta { font-size:12px; color:var(--muted); }
+    .quote-strip { padding:64px 48px; background:var(--sage-dark); color:white; text-align:center; }
+    .quote-strip blockquote { font-family:'Playfair Display',serif; font-size:24px; line-height:1.6; font-style:italic; max-width:680px; margin:0 auto 18px; }
+    .quote-strip cite { font-size:12px; letter-spacing:1.2px; text-transform:uppercase; opacity:0.7; }
+
+    /* ARTICLE */
+    .back-btn { display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--sage); cursor:pointer; background:none; border:none; font-family:'DM Sans',sans-serif; padding:28px 48px 0; transition:color 0.2s; }
+    .back-btn:hover { color:var(--sage-dark); }
+    .article-header { padding:40px 48px 36px; max-width:760px; margin:0 auto; }
+    .article-category { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--sage); margin-bottom:18px; font-weight:500; }
+    .article-title { font-family:'Playfair Display',serif; font-size:44px; line-height:1.15; font-weight:700; letter-spacing:-1px; margin-bottom:18px; }
+    .article-subtitle { font-size:18px; line-height:1.6; color:var(--muted); margin-bottom:28px; font-style:italic; font-family:'Playfair Display',serif; }
+    .article-meta { font-size:13px; color:var(--muted); padding-top:22px; border-top:0.5px solid var(--rule); }
+    .article-divider { width:100%; height:0.5px; background:var(--rule); max-width:760px; margin:0 auto; }
+    .article-img { max-width:760px; margin:0 auto; background:var(--sage-light); height:280px; display:flex; align-items:center; justify-content:center; }
+    .article-img i { font-size:64px; color:var(--sage); }
+    .article-body { max-width:760px; margin:0 auto; padding:48px 48px 80px; }
+    .article-body p { font-size:17px; line-height:1.9; margin-bottom:28px; color:#2A2A2A; }
+    .article-body .dropcap::first-letter { font-family:'Playfair Display',serif; font-size:72px; line-height:0.75; float:left; margin:10px 14px 0 0; color:var(--sage); font-weight:700; }
+    .pull-quote { border-left:3px solid var(--sage); padding:28px 32px; margin:40px 0; background:var(--sage-light); border-radius:0 4px 4px 0; }
+    .pull-quote p { font-family:'Playfair Display',serif; font-size:20px; line-height:1.55; color:var(--sage-dark); margin:0 0 12px; font-style:italic; }
+    .pull-quote cite { font-size:12px; color:var(--sage); letter-spacing:1px; text-transform:uppercase; font-style:normal; }
+
+    /* STORIES / INSIGHTS */
+    .page-header { padding:56px 48px 36px; border-bottom:0.5px solid var(--rule); max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; }
+    .page-title { font-family:'Playfair Display',serif; font-size:40px; font-weight:700; letter-spacing:-0.5px; }
+    .page-desc { font-size:15px; color:var(--muted); margin-top:10px; }
+    .stories-list { max-width:1200px; margin:0 auto; padding:12px 48px 80px; }
+    .story-row { display:grid; grid-template-columns:1fr 130px; gap:28px; align-items:start; padding:32px 0; border-bottom:0.5px solid var(--rule); cursor:pointer; transition:opacity 0.2s; position:relative; }
+    .story-row:hover { opacity:0.85; }
+    .story-category { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--sage); margin-bottom:10px; font-weight:500; }
+    .story-title { font-family:'Playfair Display',serif; font-size:23px; line-height:1.35; font-weight:700; margin-bottom:12px; transition:color 0.2s; }
+    .story-row:hover .story-title { color:var(--sage-dark); }
+    .story-excerpt { font-size:14px; line-height:1.7; color:var(--muted); }
+    .story-meta { font-size:12px; color:var(--muted); margin-top:12px; }
+    .story-thumb { background:var(--sage-light); border-radius:3px; height:100px; display:flex; align-items:center; justify-content:center; }
+    .story-thumb i { font-size:30px; color:var(--sage); }
+    .delete-btn { position:absolute; bottom:32px; right:145px; background:none; border:none; color:transparent; cursor:pointer; font-size:14px; transition:color 0.2s; padding:4px; }
+    .story-row:hover .delete-btn { color:#ccc; }
+    .delete-btn:hover { color:#cc3333 !important; }
+
+    /* ADD BUTTON */
+    .add-btn { display:inline-flex; align-items:center; gap:8px; background:var(--sage); color:white; border:none; padding:11px 22px; border-radius:2px; font-size:12px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; transition:background 0.2s; }
+    .add-btn:hover { background:var(--sage-dark); }
+
+    /* ABOUT */
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; min-height:500px; }
+    .about-left { padding:72px 64px; }
+    .about-right { background:var(--sage-light); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px; }
+    .about-right i { font-size:72px; color:var(--sage); }
+    .about-right span { font-size:13px; color:var(--sage); letter-spacing:1.5px; text-transform:uppercase; }
+    .about-tag { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--sage); margin-bottom:20px; font-weight:500; }
+    .about-title { font-family:'Playfair Display',serif; font-size:34px; font-weight:700; line-height:1.25; margin-bottom:24px; }
+    .about-body { font-size:16px; line-height:1.85; color:#3A3A3A; margin-bottom:18px; }
+    .mission-points { margin-top:36px; }
+    .mission-point { display:flex; gap:16px; align-items:flex-start; margin-bottom:22px; }
+    .mission-point i { font-size:22px; color:var(--sage); margin-top:2px; flex-shrink:0; }
+    .mission-point p { font-size:15px; line-height:1.7; color:#3A3A3A; }
+
+    /* CONTACT */
+    .contact-wrap { max-width:600px; margin:0 auto; padding:64px 48px 80px; }
+    .contact-intro { font-size:16px; line-height:1.8; color:var(--muted); margin-bottom:40px; }
+    .field-group { margin-bottom:24px; }
+    .field-label { font-size:11px; letter-spacing:0.8px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; display:block; font-weight:500; }
+    .field-input { width:100%; padding:13px 16px; border:0.5px solid rgba(0,0,0,0.15); border-radius:3px; font-size:15px; font-family:'DM Sans',sans-serif; background:var(--white); color:var(--ink); outline:none; transition:border-color 0.2s; }
+    .field-input:focus { border-color:var(--sage); }
+    textarea.field-input { resize:vertical; min-height:140px; }
+    .submit-btn { background:var(--sage); color:white; border:none; padding:14px 32px; font-size:12px; letter-spacing:1.2px; text-transform:uppercase; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; transition:background 0.2s; }
+    .submit-btn:hover { background:var(--sage-dark); }
+    .success-msg { display:none; background:var(--sage-light); border-left:3px solid var(--sage); padding:16px 20px; margin-top:20px; font-size:14px; color:var(--sage-dark); border-radius:0 3px 3px 0; }
+
+    /* FOOTER */
+    footer { padding:36px 48px; border-top:0.5px solid var(--rule); display:flex; justify-content:space-between; align-items:center; background:var(--white); }
+    .footer-logo { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; }
+    .footer-logo span { color:var(--sage); }
+    .footer-tagline { font-size:12px; color:var(--muted); margin-top:4px; }
+    .footer-copy { font-size:12px; color:var(--muted); }
+
+    /* EDITOR MODAL */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:300; align-items:flex-start; justify-content:center; padding:32px 20px; overflow-y:auto; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--white); border-radius:8px; width:720px; max-width:95vw; margin:auto; }
+    .modal-header { padding:24px 32px 20px; border-bottom:0.5px solid var(--rule); display:flex; justify-content:space-between; align-items:center; border-radius:8px 8px 0 0; background:var(--white); }
+    .modal-title { font-family:'Playfair Display',serif; font-size:24px; font-weight:700; }
+    .modal-close { background:none; border:none; font-size:22px; cursor:pointer; color:var(--muted); line-height:1; }
+    .modal-body { padding:32px; }
+    .modal-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .modal-actions { display:flex; align-items:center; gap:12px; margin-top:24px; padding-top:24px; border-top:0.5px solid var(--rule); }
+    .modal-btn { background:var(--sage); color:white; border:none; padding:13px 28px; font-size:12px; letter-spacing:1px; text-transform:uppercase; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; transition:background 0.2s; }
+    .modal-btn:hover { background:var(--sage-dark); }
+    .modal-cancel { background:none; border:0.5px solid rgba(0,0,0,0.15); color:var(--muted); padding:13px 28px; font-size:12px; letter-spacing:1px; text-transform:uppercase; border-radius:2px; cursor:pointer; font-family:'DM Sans',sans-serif; }
+
+    /* TOOLBAR + EDITOR */
+    .toolbar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+    .tool-btn { background:var(--surface); border:0.5px solid rgba(0,0,0,0.15); border-radius:3px; padding:5px 12px; font-size:13px; cursor:pointer; font-family:'DM Sans',sans-serif; color:var(--ink); transition:background 0.15s; }
+    .tool-btn:hover { background:var(--sage-light); }
+    .editor-area { width:100%; min-height:320px; padding:18px; border:0.5px solid rgba(0,0,0,0.15); border-radius:3px; font-size:15px; font-family:'DM Sans',sans-serif; line-height:1.85; color:var(--ink); outline:none; background:var(--white); overflow-y:auto; }
+    .editor-area:focus { border-color:var(--sage); }
+    .editor-area:empty:before { content:attr(placeholder); color:#aaa; pointer-events:none; display:block; }
+    .editor-hint { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.6; }
+
+    @media(max-width:900px){
+      nav { padding:16px 24px; } .nav-links { gap:16px; }
+      .hero { grid-template-columns:1fr; padding:40px 24px 32px; gap:32px; }
+      .hero-title { font-size:36px; } .hero-image-box { height:180px; }
+      .cards { grid-template-columns:1fr; } .section-wrap { padding:36px 24px; }
+      .about-grid { grid-template-columns:1fr; } .about-right { height:160px; } .about-left { padding:36px 24px; }
+      .article-header,.article-body { padding-left:24px; padding-right:24px; }
+      .stories-list { padding-left:24px; padding-right:24px; }
+      .page-header { padding-left:24px; padding-right:24px; }
+      .modal-row { grid-template-columns:1fr; }
+      footer { flex-direction:column; gap:12px; text-align:center; padding:24px; }
+      .back-btn { padding:20px 24px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#" onclick="navigate('home');return false;">My <span>Pharmacist</span> Says</a>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="home" onclick="navigate('home')">Home</button>
+    <button class="nav-link" data-page="stories" onclick="navigate('stories')">Stories</button>
+    <button class="nav-link" data-page="insights" onclick="navigate('insights')">Insights</button>
+    <button class="nav-link" data-page="about" onclick="navigate('about')">About</button>
+    <button class="nav-link" data-page="contact" onclick="navigate('contact')">Contact</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div style="border-bottom:0.5px solid var(--rule)">
+    <div class="hero">
+      <div>
+        <div class="hero-tag">Feature Story &nbsp;·&nbsp; March 6, 2026</div>
+        <h1 class="hero-title">The Quiet Power of Precision</h1>
+        <div class="hero-byline">By Editorial Team</div>
+        <p class="hero-excerpt">How one clinical pharmacist is reshaping patient care through the meticulous art of pharmaceutical expertise. Dr. Amara Okafor moves through the hospital corridors with the assured gait of someone who has learned that true authority requires no announcement.</p>
+        <button class="btn-read" onclick="navigate('builtin-article')">Read story</button>
+      </div>
+      <div class="hero-image-box">
+        <i class="ti ti-stethoscope"></i>
+        <span>Cover Story</span>
+      </div>
+    </div>
+  </div>
+  <div class="section-wrap">
+    <div class="section-label">Recent Stories</div>
+    <div class="cards" id="homeCards">
+      <div class="card" onclick="navigate('stories')"><div class="card-img"><i class="ti ti-pill"></i></div><div class="card-category">Practice</div><div class="card-title">From Compounding to Care: The Evolution of Modern Pharmacy</div><div class="card-meta">Feb 2026</div></div>
+      <div class="card" onclick="navigate('stories')"><div class="card-img"><i class="ti ti-activity"></i></div><div class="card-category">Clinical</div><div class="card-title">The Pharmacist Who Changed How We Think About Drug Interactions</div><div class="card-meta">Jan 2026</div></div>
+      <div class="card" onclick="navigate('insights')"><div class="card-img"><i class="ti ti-heart-rate-monitor"></i></div><div class="card-category">Primary Care</div><div class="card-title">Building Bridges: Pharmacists on the Front Lines of Primary Care</div><div class="card-meta">Dec 2025</div></div>
+    </div>
+  </div>
+  <div class="quote-strip">
+    <blockquote>"The medication is only as good as the patient's understanding of it. Our job isn't done when the pill leaves the pharmacy."</blockquote>
+    <cite>— Dr. Amara Okafor, Lead Clinical Pharmacist</cite>
+  </div>
+</div>
+
+<!-- BUILT-IN FEATURE ARTICLE -->
+<div class="page" id="page-builtin-article">
+  <button class="back-btn" onclick="navigate('home')"><i class="ti ti-arrow-left"></i> Back</button>
+  <div class="article-header">
+    <div class="article-category">Feature &nbsp;·&nbsp; Clinical Pharmacy</div>
+    <h1 class="article-title">The Quiet Power of Precision</h1>
+    <p class="article-subtitle">How one clinical pharmacist is reshaping patient care through the meticulous art of pharmaceutical expertise</p>
+    <div class="article-meta">By Editorial Team &nbsp;·&nbsp; March 6, 2026</div>
+  </div>
+  <div class="article-divider"></div>
+  <div class="article-img"><i class="ti ti-stethoscope"></i></div>
+  <div class="article-body">
+    <p class="dropcap">There are professionals whose impact is felt long before their name is known, whose work flows through the veins of healthcare systems with quiet but unmistakable force. When you meet Dr. Amara Okafor, you encounter such a person.</p>
+    <p>Her expertise lies in clinical pharmacy and medication therapy management — a discipline that demands not only encyclopedic knowledge of pharmacology but also the patience to listen, the precision to calculate, and the courage to question when something feels amiss.</p>
+    <p>Her journey began in Lagos, where she attended Queen's College. This natural orientation toward depth led her to pursue a Doctor of Pharmacy at the University of Ibadan, where she first began to understand that pharmacy was not merely about dispensing, but about decision-making.</p>
+    <p>During her residency at the Lagos University Teaching Hospital, she encountered a patient — a middle-aged teacher with diabetes and emerging renal complications — who had been prescribed a regimen containing a subtle but dangerous interaction. Amara spent three hours reviewing the chart, cross-referencing medications, running calculations on elimination half-lives in compromised renal function. The regimen was adjusted. The teacher stabilized.</p>
+    <div class="pull-quote"><p>"In the space between a prescription and a patient stands the pharmacist — the final guardian before a molecule becomes medicine."</p></div>
+    <p>Today, as Lead Clinical Pharmacist at the Metropolitan Medical Center, Amara conducts daily rounds with the critical care team. She has built a medication safety program that reduced adverse drug events by forty percent in her first two years.</p>
+    <div class="pull-quote"><p>"The medication is only as good as the patient's understanding of it. Our job isn't done when the pill leaves the pharmacy — it's done when the patient feels empowered in their own care."</p><cite>— Dr. Amara Okafor, Lead Clinical Pharmacist</cite></div>
+    <p>Outside the hospital, she cultivates orchids, reads widely, and maintains friendships that span decades. Her guiding philosophy: <em>"The best pharmacists don't just know drugs. They know doubt."</em></p>
+    <p>She is not waiting for the future of pharmaceutical care to arrive. She is building it — one careful review, one prevented error, one empowered patient at a time.</p>
+  </div>
+</div>
+
+<!-- DYNAMIC ARTICLE VIEW -->
+<div class="page" id="page-article">
+  <button class="back-btn" id="backBtn"><i class="ti ti-arrow-left"></i> Back</button>
+  <div class="article-header">
+    <div class="article-category" id="artCategory"></div>
+    <h1 class="article-title" id="artTitle"></h1>
+    <p class="article-subtitle" id="artSubtitle"></p>
+    <div class="article-meta" id="artMeta"></div>
+  </div>
+  <div class="article-divider"></div>
+  <div class="article-img"><i class="ti ti-stethoscope"></i></div>
+  <div class="article-body" id="artBody"></div>
+</div>
+
+<!-- STORIES -->
+<div class="page" id="page-stories">
+  <div class="page-header">
+    <div><h1 class="page-title">Stories</h1><p class="page-desc">Profiles and narratives from the world of pharmaceutical care</p></div>
+    <button class="add-btn" onclick="openEditor('stories')"><i class="ti ti-plus"></i> Add story</button>
+  </div>
+  <div class="stories-list" id="storiesList">
+    <div class="story-row" onclick="navigate('builtin-article')">
+      <div><div class="story-category">Feature</div><div class="story-title">The Quiet Power of Precision</div><p class="story-excerpt">How one clinical pharmacist is reshaping patient care through the meticulous art of pharmaceutical expertise.</p><div class="story-meta">Editorial Team &nbsp;·&nbsp; March 6, 2026</div></div>
+      <div class="story-thumb"><i class="ti ti-stethoscope"></i></div>
+    </div>
+    <div class="story-row">
+      <div><div class="story-category">Practice</div><div class="story-title">From Compounding to Care: The Evolution of Modern Pharmacy</div><p class="story-excerpt">Tracing how the pharmacist's role has transformed from dispenser to clinical decision-maker over the past century.</p><div class="story-meta">Editorial Team &nbsp;·&nbsp; February 2026</div></div>
+      <div class="story-thumb"><i class="ti ti-pill"></i></div>
+    </div>
+    <div class="story-row">
+      <div><div class="story-category">Clinical</div><div class="story-title">The Pharmacist Who Changed How We Think About Drug Interactions</div><p class="story-excerpt">A deep dive into the science and human story behind one of the field's most cited researchers.</p><div class="story-meta">Editorial Team &nbsp;·&nbsp; January 2026</div></div>
+      <div class="story-thumb"><i class="ti ti-activity"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="page" id="page-insights">
+  <div class="page-header">
+    <div><h1 class="page-title">Insights</h1><p class="page-desc">Analysis, opinion, and ideas shaping the future of pharmacy</p></div>
+    <button class="add-btn" onclick="openEditor('insights')"><i class="ti ti-plus"></i> Add insight</button>
+  </div>
+  <div class="stories-list" id="insightsList">
+    <div class="story-row">
+      <div><div class="story-category">Stewardship</div><div class="story-title">Building Bridges: Pharmacists on the Front Lines of Primary Care</div><p class="story-excerpt">Exploring the growing movement to embed pharmacists within GP practices and community health teams.</p><div class="story-meta">Editorial Team &nbsp;·&nbsp; December 2025</div></div>
+      <div class="story-thumb"><i class="ti ti-heart-rate-monitor"></i></div>
+    </div>
+    <div class="story-row">
+      <div><div class="story-category">Public Health</div><div class="story-title">Antimicrobial Resistance: The Pharmacist's Crucial Role</div><p class="story-excerpt">How stewardship programs led by clinical pharmacists are preserving antibiotics for future generations.</p><div class="story-meta">Editorial Team &nbsp;·&nbsp; November 2025</div></div>
+      <div class="story-thumb"><i class="ti ti-microscope"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div class="about-grid">
+    <div class="about-left">
+      <div class="about-tag">About the publication</div>
+      <h1 class="about-title">Illuminating the human stories behind pharmaceutical care</h1>
+      <p class="about-body">My Pharmacist Says is an editorial publication dedicated to the people, ideas, and moments that define modern pharmacy. We believe that behind every prescription is a story worth telling.</p>
+      <p class="about-body">Our editorial team works with clinicians, researchers, and patients to surface the narratives that rarely make the headlines — the quiet precision of a medication review, the courage of a pharmacist who questions a dangerous order, the empowerment of a patient who finally understands their treatment.</p>
+      <div class="mission-points">
+        <div class="mission-point"><i class="ti ti-book"></i><p>Long-form storytelling rooted in clinical accuracy and human insight</p></div>
+        <div class="mission-point"><i class="ti ti-users"></i><p>Profiles of pharmacists driving change at every level of the health system</p></div>
+        <div class="mission-point"><i class="ti ti-bulb"></i><p>Analysis and opinion on the evolving role of pharmacy in modern medicine</p></div>
+      </div>
+    </div>
+    <div class="about-right"><i class="ti ti-medical-cross"></i><span>Est. 2025</span></div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="page-contact">
+  <div class="page-header"><div><h1 class="page-title">Contact</h1><p class="page-desc">Get in touch with our editorial team</p></div></div>
+  <div class="contact-wrap">
+    <p class="contact-intro">We welcome story pitches, corrections, collaboration proposals, and reader responses. A member of our editorial team will respond within three working days.</p>
+    <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" id="contactForm" onsubmit="handleSubmit(event)">
+      <input type="hidden" name="_subject" value="New message — My Pharmacist Says" />
+      <div class="field-group"><label class="field-label">Name</label><input type="text" class="field-input" name="name" placeholder="Your name" required /></div>
+      <div class="field-group"><label class="field-label">Email</label><input type="email" class="field-input" name="email" placeholder="your@email.com" required /></div>
+      <div class="field-group">
+        <label class="field-label">Type of enquiry</label>
+        <select class="field-input" name="enquiry_type">
+          <option value="">Select one…</option>
+          <option>Story pitch</option><option>Collaboration</option><option>Feedback</option><option>Correction</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field-group"><label class="field-label">Subject</label><input type="text" class="field-input" name="subject" placeholder="Brief subject line" /></div>
+      <div class="field-group"><label class="field-label">Message</label><textarea class="field-input" name="message" placeholder="Tell us more…" required></textarea></div>
+      <button type="submit" class="submit-btn">Send message</button>
+    </form>
+    <div class="success-msg" id="successMsg"><i class="ti ti-check"></i> &nbsp; Thank you — we'll be in touch soon.</div>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <div class="footer-logo">My <span>Pharmacist</span> Says</div>
+    <div class="footer-tagline">Illuminating the human stories behind pharmaceutical care</div>
+  </div>
+  <div class="footer-copy">© 2026 My Pharmacist Says. All rights reserved.</div>
+</footer>
+
+<!-- ARTICLE EDITOR MODAL -->
+<div class="modal-overlay" id="editorOverlay" onclick="closeEditorOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="editorHeading">New Story</span>
+      <button class="modal-close" onclick="closeEditor()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <div class="field-group"><label class="field-label">Title *</label><input type="text" class="field-input" id="eTitle" placeholder="Article title" /></div>
+        <div class="field-group"><label class="field-label">Category *</label><input type="text" class="field-input" id="eCategory" placeholder="e.g. Clinical, Opinion, Practice" /></div>
+      </div>
+      <div class="field-group"><label class="field-label">Subtitle / Tagline</label><input type="text" class="field-input" id="eSubtitle" placeholder="A short line that appears under the title" /></div>
+      <div class="modal-row">
+        <div class="field-group"><label class="field-label">Author</label><input type="text" class="field-input" id="eAuthor" placeholder="e.g. Dr. Amara Okafor" /></div>
+        <div class="field-group"><label class="field-label">Date</label><input type="text" class="field-input" id="eDate" placeholder="e.g. May 2026" /></div>
+      </div>
+      <div class="field-group"><label class="field-label">Short excerpt (shown in list view)</label><textarea class="field-input" id="eExcerpt" placeholder="1–2 sentences summarising the article. If left blank, the first lines of your content are used." style="min-height:70px"></textarea></div>
+      <div class="field-group">
+        <label class="field-label">Full article content *</label>
+        <div class="toolbar">
+          <button class="tool-btn" onclick="fmt('bold')"><b>B</b></button>
+          <button class="tool-btn" onclick="fmt('italic')"><i>I</i></button>
+          <button class="tool-btn" onclick="fmt('underline')"><u>U</u></button>
+          <button class="tool-btn" onclick="addPullQuote()">❝ Pull quote</button>
+          <button class="tool-btn" onclick="addDivider()">― Section break</button>
+        </div>
+        <div class="editor-area" id="eContent" contenteditable="true" placeholder="Write your full article here. Type naturally — each paragraph will be beautifully formatted. Select text and use the toolbar to bold, italicise, or add pull quotes."></div>
+        <p class="editor-hint">
+          ✦ Press <strong>Enter</strong> to start a new paragraph — each one is styled automatically with the site's typography.<br>
+          ✦ To add a pull quote: type your quote, select it, then click <strong>❝ Pull quote</strong>.<br>
+          ✦ Articles are saved in your browser and stay on the site permanently.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" onclick="publishArticle()"><i class="ti ti-send"></i> &nbsp;Publish</button>
+        <button class="modal-cancel" onclick="closeEditor()">Cancel</button>
+        <span id="editorError" style="font-size:13px;color:var(--accent);display:none">Please fill in title, category and content.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── DATA ───────────────────────────────────────────────
+  let currentSection = 'stories';
+  let prevPage = 'home';
+  let articles = JSON.parse(localStorage.getItem('mps_articles') || '[]');
+  const iconList = ['ti-pill','ti-stethoscope','ti-activity','ti-heart-rate-monitor','ti-microscope','ti-dna','ti-vaccine','ti-medical-cross','ti-first-aid-kit'];
+
+  // ── NAVIGATION ─────────────────────────────────────────
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) { target.classList.add('active'); window.scrollTo(0, 0); }
+    const link = document.querySelector('[data-page="' + page + '"]');
+    if (link) link.classList.add('active');
+  }
+
+  function getCurrentPage() {
+    const a = document.querySelector('.page.active');
+    return a ? a.id.replace('page-', '') : 'home';
+  }
+
+  // ── OPEN SAVED ARTICLE ─────────────────────────────────
+  function openArticle(id) {
+    const a = articles.find(x => x.id === id);
+    if (!a) return;
+    prevPage = getCurrentPage();
+
+    document.getElementById('artCategory').textContent = a.category;
+    document.getElementById('artTitle').textContent = a.title;
+    document.getElementById('artSubtitle').textContent = a.subtitle || '';
+    document.getElementById('artMeta').textContent = 'By ' + (a.author || 'Editorial Team') + '  ·  ' + (a.date || '');
+
+    const body = document.getElementById('artBody');
+    // Split content into paragraphs and render
+    const blocks = a.content.split(/\n+/).filter(b => b.trim());
+    body.innerHTML = blocks.map((block, i) => {
+      const b = block.trim();
+      if (b.startsWith('[PULLQUOTE]') && b.endsWith('[/PULLQUOTE]')) {
+        const text = b.replace('[PULLQUOTE]','').replace('[/PULLQUOTE]','').trim();
+        return `<div class="pull-quote"><p>${text}</p></div>`;
+      }
+      if (b === '---') return `<hr style="border:none;border-top:0.5px solid var(--rule);margin:36px 0">`;
+      return `<p${i === 0 ? ' class="dropcap"' : ''}>${b}</p>`;
+    }).join('');
+
+    document.getElementById('backBtn').onclick = () => navigate(prevPage === 'article' ? 'stories' : prevPage);
+    navigate('article');
+  }
+
+  // ── RENDER LISTS ───────────────────────────────────────
+  function renderAll() {
+    ['stories','insights'].forEach(sec => {
+      const list = document.getElementById(sec + 'List');
+      list.querySelectorAll('.dyn').forEach(r => r.remove());
+      const mine = articles.filter(a => a.section === sec).reverse();
+      mine.forEach(a => {
+        const icon = iconList[Math.floor(Math.random() * iconList.length)];
+        const row = document.createElement('div');
+        row.className = 'story-row dyn';
+        row.innerHTML = `
+          <div>
+            <div class="story-category">${a.category}</div>
+            <div class="story-title">${a.title}</div>
+            <p class="story-excerpt">${a.excerpt}</p>
+            <div class="story-meta">${a.author} &nbsp;·&nbsp; ${a.date}</div>
+          </div>
+          <div class="story-thumb"><i class="ti ${icon}"></i></div>
+          <button class="delete-btn" title="Delete article" onclick="deleteArticle('${a.id}',event)"><i class="ti ti-trash"></i></button>
+        `;
+        row.addEventListener('click', () => openArticle(a.id));
+        list.insertBefore(row, list.firstChild);
+      });
+    });
+  }
+
+  function deleteArticle(id, e) {
+    e.stopPropagation();
+    if (!confirm('Delete this article? This cannot be undone.')) return;
+    articles = articles.filter(a => a.id !== id);
+    localStorage.setItem('mps_articles', JSON.stringify(articles));
+    renderAll();
+  }
+
+  // ── EDITOR ─────────────────────────────────────────────
+  function openEditor(section) {
+    currentSection = section;
+    document.getElementById('editorHeading').textContent = section === 'stories' ? 'New Story' : 'New Insight';
+    document.getElementById('editorError').style.display = 'none';
+    ['eTitle','eCategory','eSubtitle','eAuthor','eDate','eExcerpt'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('eContent').innerHTML = '';
+    document.getElementById('editorOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('eTitle').focus(), 150);
+  }
+
+  function closeEditor() { document.getElementById('editorOverlay').classList.remove('open'); }
+  function closeEditorOutside(e) { if (e.target === document.getElementById('editorOverlay')) closeEditor(); }
+
+  function fmt(cmd) {
+    document.getElementById('eContent').focus();
+    document.execCommand(cmd, false, null);
+  }
+
+  function addPullQuote() {
+    const el = document.getElementById('eContent');
+    el.focus();
+    const sel = window.getSelection();
+    const selected = sel.toString().trim();
+    if (selected) {
+      document.execCommand('insertHTML', false,
+        `<span style="display:block;border-left:3px solid #5C7A6B;padding:12px 18px;margin:16px 0;background:#E8F0EB;font-style:italic;color:#2E4A3A">[PULLQUOTE] ${selected} [/PULLQUOTE]</span>`
+      );
+    } else {
+      document.execCommand('insertHTML', false,
+        `<span style="display:block;border-left:3px solid #5C7A6B;padding:12px 18px;margin:16px 0;background:#E8F0EB;font-style:italic;color:#2E4A3A">[PULLQUOTE] Type your pull quote here [/PULLQUOTE]</span>`
+      );
+    }
+  }
+
+  function addDivider() {
+    document.getElementById('eContent').focus();
+    document.execCommand('insertHTML', false, '<br>---<br>');
+  }
+
+  function publishArticle() {
+    const title = document.getElementById('eTitle').value.trim();
+    const category = document.getElementById('eCategory').value.trim();
+    const rawContent = document.getElementById('eContent').innerText.trim();
+
+    if (!title || !category || !rawContent) {
+      document.getElementById('editorError').style.display = 'inline';
+      return;
+    }
+
+    const article = {
+      id: 'a' + Date.now(),
+      section: currentSection,
+      title,
+      category,
+      subtitle: document.getElementById('eSubtitle').value.trim(),
+      author: document.getElementById('eAuthor').value.trim() || 'Editorial Team',
+      date: document.getElementById('eDate').value.trim() || new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}),
+      excerpt: document.getElementById('eExcerpt').value.trim() || rawContent.substring(0, 150) + '…',
+      content: rawContent
+    };
+
+    articles.push(article);
+    localStorage.setItem('mps_articles', JSON.stringify(articles));
+    renderAll();
+    closeEditor();
+    navigate(currentSection);
+  }
+
+  // ── CONTACT ────────────────────────────────────────────
+  function handleSubmit(e) {
+    e.preventDefault();
+    const form = document.getElementById('contactForm');
+    fetch(form.action, { method:'POST', body:new FormData(form), headers:{'Accept':'application/json'} })
+      .then(r => { if (r.ok) { form.style.display='none'; document.getElementById('successMsg').style.display='block'; } })
+      .catch(() => alert('Please email us directly at abugakaunda@gmail.com'));
+  }
+
+  // ── INIT ───────────────────────────────────────────────
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
+  renderAll();
+</script>
+</body>
+</html>
